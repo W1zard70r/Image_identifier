@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # 1. База данных
+  db:
+    image: postgres:15
+    container_name: ml_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ml_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. Бэкенд (FastAPI + PyTorch)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ml_backend
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/ml_db
+    ports:
+      - "8000:8000"
+
+  # 3. Фронтенд (Streamlit)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: ml_frontend
+    depends_on:
+      - backend
+    environment:
+      - API_URL=http://backend:8000/predict
+    ports:
+      - "8501:8501"
+
+volumes:
+  postgres_data:
