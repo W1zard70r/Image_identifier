@@ -1,6 +1,6 @@
 from .database import Base 
 from sqlalchemy import Column, Integer, String, Float, DateTime
-from datetime import datetime, timezone 
+from datetime import datetime
 
 class PredictResult(Base):
     __tablename__ = "predictions"

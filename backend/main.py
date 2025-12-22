@@ -55,7 +55,7 @@ preprocess = transforms.Compose([
 
 
 @app.post("/predict")
-async def root(file : UploadFile = File(...), session: AsyncSession = Depends(get_db)):
+async def predict(file : UploadFile = File(...), session: AsyncSession = Depends(get_db)):
     try:
         # чтение и обработка
         contents = await file.read()
@@ -95,5 +95,5 @@ async def root(file : UploadFile = File(...), session: AsyncSession = Depends(ge
 
 
 @app.get("/")
-async def root():
+async def read_root():
     return {"status": "fine"}
