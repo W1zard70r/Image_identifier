@@ -1,6 +1,5 @@
 name: CI/CD Pipeline
 
-# Триггер: запускать при каждом пуше в ветку main
 on:
   push:
     branches: [ "main" ]
@@ -8,38 +7,32 @@ on:
     branches: [ "main" ]
 
 jobs:
-  # 1. Проверка качества кода (Linting)
-  lint:
-      runs-on: ubuntu-latest
-      steps:
-        - uses: actions/checkout@v4
-        
-        - name: Install uv
-          uses: astral-sh/setup-uv@v4 # Обновим до v4, она стабильнее
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
 
-        - name: Set up Python
-          run: uv python install 3.12
+      - name: Set up Python
+        run: uv python install 3.12
 
-        # Вместо ручной установки ruff, используем uvx (это как npx в js)
-        # Он сам скачает ruff во временную папку и запустит его
-        - name: Lint with ruff
-          run: uvx ruff check backend frontend
+      # 1. Проверка стиля кода
+      - name: Lint with ruff
+        run: uvx ruff check backend frontend
 
-        # Для тестов нам нужны зависимости (fastapi, torch и т.д.)
-        # Устанавливаем их в систему контейнера для скорости
-        - name: Install dependencies
-          run: uv sync --system --no-group ml
+      # 2. Установка зависимостей (uv сам создаст .venv)
+      - name: Install dependencies
+        run: uv sync --no-group ml
 
-        - name: Run tests
-          run: |
-            uv pip install --system pytest
-            pytest tests/
+      # 3. Запуск тестов
+      - name: Run tests
+        run: uv run pytest tests/
 
-
-  # 2. Проверка сборки Docker-образов
   build-check:
     runs-on: ubuntu-latest
-    needs: lint # Запускать только если линтер прошел успешно
+    needs: lint-and-test
     steps:
       - uses: actions/checkout@v4
 
